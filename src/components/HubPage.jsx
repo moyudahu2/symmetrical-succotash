@@ -1,3 +1,7 @@
+import FishBalance from './FishBalance'
+import StudyPlanModal from './StudyPlanModal'
+import Aquarium from './Aquarium'
+import { getPlanSummary } from '../utils/studyPlan'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -20,7 +24,7 @@ const MODULES = [
   },
   {
     key: 'quiz', label: '测验', icon: Brain,
-    desc: '选择题、拼写题等多种题型',
+    desc: '十题自测，错词自动归入重点',
     gradient: 'from-accent-400 via-accent-500 to-accent-600',
     bgLight: 'bg-accent-50',
     color: 'text-accent-600',
@@ -67,26 +71,29 @@ const cardVar = {
 
 export default function HubPage() {
   const navigate = useNavigate()
-  const [mastered, setMastered] = useState(0)
-  const [streak, setStreak] = useState(0)
-  const [stats, setStats] = useState({ focusCount: 0, dueCount: 0 })
+  const [showPlan,setShowPlan] = useState(false)
+  const [,refresh] = useState(0)
+  const mastered = getMasteredCount()
+  const streak = calculateStreak()
+  const stats = {focusCount:getFocusWordCount(wordsData)}
+  const {todayLog,totalRemaining,totalReviewDue,newRemaining,reviewRemaining,totalNewAvailable,nextRetry} = getPlanSummary(wordsData,loadAllProgress())
+  const done = todayLog.newDone + todayLog.reviewDone
+  const percent = totalRemaining ? Math.round(done*100/(done+totalRemaining)) : 100
   const [greeting, setGreeting] = useState('')
-
+  useEffect(()=>{
+    const tick = () => refresh(n=>n+1)
+    const timer = setInterval(tick,15000)
+    window.addEventListener('focus',tick)
+    return () => {clearInterval(timer);window.removeEventListener('focus',tick)}
+  },[])
   useEffect(() => {
-    setMastered(getMasteredCount())
-    setStreak(calculateStreak())
-    const progress = loadAllProgress()
-    setStats({
-      focusCount: getFocusWordCount(wordsData),
-      dueCount: getDueWords(wordsData).length,
-    })
     const h = new Date().getHours()
     if (h < 6) setGreeting('夜深了，学习固然好，但也要注意休息')
     else if (h < 9) setGreeting('早安！早起的人儿有四级过')
     else if (h < 12) setGreeting('上午好，今天也是摸鱼的一天呢')
     else if (h < 14) setGreeting('中午了，吃饱了才有力气背单词')
     else if (h < 18) setGreeting('下午好，距离考试又近了一天')
-    else if (h < 22) setGreeting('晚上好，再不背单词就来不及了')
+    else if (h < 22) setGreeting('晚上好，今天也要翻身吗？')
     else setGreeting('夜深了，看完这页就睡吧')
   }, [])
 
@@ -96,63 +103,46 @@ export default function HubPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-surface-50 flex flex-col">
-      {/* Top bar */}
-      <header className="px-5 h-16 flex items-center justify-between border-b border-surface-100/60 bg-white/60 backdrop-blur-md">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-400 via-primary-500 to-primary-600 flex items-center justify-center shadow-soft">
-            <Sparkles className="w-[18px] h-[18px] text-white" />
-          </div>
-          <span className="text-sm font-bold text-surface-800 font-display tracking-tight">咸鱼学英语</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => navigate('/study/store')}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-primary-50 text-primary-600 hover:bg-primary-100 min-h-[36px] transition-all duration-200 font-medium"
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>商店</span>
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            className="text-xs text-surface-400 hover:text-surface-600 px-3.5 py-2 min-h-[36px] rounded-lg hover:bg-surface-100/60 transition-all duration-200"
-          >
-            退出
-          </button>
-        </div>
+    <div className="min-h-dvh pb-8 px-4" style={{background:'linear-gradient(180deg,var(--skin-primary-light),#f6f8fc 460px)'}}>
+      <header className="max-w-2xl mx-auto h-16 flex items-center justify-between">
+        <button onClick={()=>navigate('/?intro=1')} className="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <Sparkles size={20} className="text-indigo-600"/>咸鱼学英语
+        </button>
+        <button onClick={()=>handleEnter('store')} className="flex gap-2 text-sm items-center text-indigo-800">
+          <ShoppingBag size={16}/>商店<FishBalance/>
+        </button>
       </header>
 
-      {/* Greeting & stats */}
-      <div className="px-5 pt-6 pb-2">
-        <p className="text-sm text-surface-400 mb-1">{greeting}</p>
-        <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4">
-          <h1 className="text-2xl font-bold text-surface-900 font-display">功能选择</h1>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-surface-400">
-            <div className="flex items-center gap-1.5">
-              <Zap className="w-3 h-3 text-primary-400" />
-              <span>待复习 <strong className="text-surface-600">{stats.dueCount}</strong></span>
-            </div>
-            <div className="w-px h-4 bg-surface-200" />
-            <div className="flex items-center gap-1.5">
-              <span>已掌握 <strong className="text-primary-500">{mastered}</strong></span>
-            </div>
-            <div className="w-px h-4 bg-surface-200" />
-            <div className="flex items-center gap-1.5">
-              <span>连续 <strong className="text-accent-500">{streak}</strong> 天</span>
-            </div>
+      <main className="max-w-2xl mx-auto">
+        <section className="today-panel rounded-3xl text-white p-5 sm:p-7 shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm text-indigo-50">{greeting}</span>
+            <button onClick={()=>setShowPlan(true)} className="px-3 py-2 bg-white/15 rounded-xl text-xs shrink-0">调整计划</button>
           </div>
+          <div className="flex items-end justify-between my-4">
+            <h1 className="text-lg font-semibold">今日任务</h1>
+            <span><strong className="text-3xl">{done}</strong> / {done+totalRemaining}</span>
+          </div>
+          <div className="bg-white/25 h-2 rounded-full overflow-hidden"><div className="h-full bg-teal-200 rounded-full" style={{width:percent+'%'}}/></div>
+          <div className="flex justify-between text-sm my-4">
+            <span>待复习 {reviewRemaining}</span><span>剩余新词 {newRemaining}</span><span>连续 {streak} 天</span>
+          </div>
+          {totalReviewDue>reviewRemaining && <p className="mb-3 text-xs">另有 {totalReviewDue-reviewRemaining} 词超出今日复习上限，可调整计划。</p>}
+          {nextRetry && <p className="mb-3 text-xs">下次回练约在 {new Date(nextRetry).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</p>}
+          <button onClick={()=>handleEnter(totalRemaining?'learn':'quiz')} className="flex justify-center items-center gap-2 bg-white rounded-2xl text-indigo-800 w-full py-3.5 font-bold">
+            {totalRemaining ? done ? '继续学习' : '开始学习' : '本轮完成 · 去测验'}<ArrowRight size={18}/>
+          </button>
+        </section>
+        <div className="flex justify-between text-xs text-slate-600 my-5">
+          <span>已掌握 {mastered}</span><span>尚未学习 {totalNewAvailable}</span><span>共 {wordsData.length} 词</span>
         </div>
-      </div>
-
-      {/* Module grid */}
-      <div className="flex-1 px-5 pt-4 pb-8 overflow-y-auto">
         <motion.div
-          className="max-w-lg mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4"
+          className="grid grid-cols-2 gap-3"
           variants={container}
           initial="hidden"
           animate="visible"
         >
-          {MODULES.map(mod => {
+          {MODULES.slice(1).map(mod => {
             const Icon = mod.icon
             return (
               <motion.button
@@ -161,19 +151,19 @@ export default function HubPage() {
                 whileHover={{ y: -5, transition: { duration: 0.2 } }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => handleEnter(mod.key)}
-                className="relative flex flex-col items-start p-5 sm:p-6 bg-white rounded-2xl border border-surface-100 text-left hover:shadow-soft-lg transition-all duration-200 group"
+                className="relative flex flex-col items-start p-4 sm:p-5 bg-white rounded-2xl border border-surface-100 text-left hover:shadow-soft-lg transition-all duration-200 group"
               >
                 {/* Top badge strip */}
                 <div className={`absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r ${mod.gradient}`} />
 
                 {/* Icon row */}
-                <div className={`w-12 h-12 rounded-xl ${mod.bgLight} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-200`}>
+                <div className={`w-10 h-10 rounded-xl ${mod.bgLight} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-200`}>
                   <Icon className={`w-6 h-6 ${mod.color}`} />
                 </div>
 
                 {/* Text */}
                 <h3 className="font-bold text-surface-800 text-base mb-1">{mod.label}</h3>
-                <p className="text-xs text-surface-400 leading-relaxed">{mod.desc}</p>
+                <p className="text-xs text-slate-600 leading-relaxed">{mod.desc}</p>
 
                 {/* Badge */}
                 {mod.badgeKey === 'focusCount' && stats.focusCount > 0 && (
@@ -188,7 +178,10 @@ export default function HubPage() {
             )
           })}
         </motion.div>
-      </div>
+        <Aquarium mastered={mastered} total={wordsData.length}/>
+        <div className="text-center"><button onClick={()=>navigate('/?intro=1')} className="text-sm text-slate-600 p-3">参观咸鱼科技 →</button></div>
+      </main>
+      {showPlan && <StudyPlanModal onClose={()=>setShowPlan(false)}/>} 
     </div>
   )
 }

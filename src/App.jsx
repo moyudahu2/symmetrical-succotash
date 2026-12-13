@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import LandingPage from './components/LandingPage'
 import HubPage from './components/HubPage'
 import Flashcard from './components/Flashcard'
@@ -10,7 +10,7 @@ import { FishProvider } from './utils/FishContext'
 import { SkinProvider } from './utils/SkinContext'
 import FishToast from './components/FishToast'
 import FishRain from './components/FishRain'
-import FishBalance from './components/FishBalance'
+import { loadStudyDates } from './utils/srs'
 import SkinStore from './components/SkinStore'
 import { LOADING as LOADING_COPY, pick } from './utils/humorConstants'
 
@@ -30,9 +30,9 @@ export default function App() {
         <SkinProvider>
           <FishToast />
           <FishRain />
-          <FishBalance />
+
           <Routes>
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<Entry />} />
             <Route path="/study" element={<HubPage />} />
             <Route path="/study/learn" element={<Page><Flashcard /></Page>} />
             <Route path="/study/quiz" element={<Page><Quiz /></Page>} />
@@ -53,4 +53,10 @@ function Page({ children }) {
       {children}
     </Suspense>
   )
+}
+
+function Entry() {
+  const location = useLocation()
+  if (!location.hash && !location.search.includes('intro=1') && loadStudyDates().length) return <Navigate to="/study" replace />
+  return <LandingPage />
 }

@@ -1,3 +1,4 @@
+import {calculateSrs, saveWordProgress, getWordProgress, loadAllProgress} from '../utils/srs'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
 import wordsData from '../data/words'
@@ -62,7 +63,7 @@ export default function Quiz() {
       const distractors = pickDistractors(word.definition, 3)
       const options = [word.definition, ...distractors].sort(() => Math.random() - 0.5)
       return {
-        word: word.word,
+        id: word.id, word: word.word, tip: word.tip,
         phonetic: word.phonetic,
         correctAnswer: word.definition,
         pos: word.pos || '',
@@ -93,6 +94,9 @@ export default function Quiz() {
 
     const isCorrect = option === current.correctAnswer
     setAnimOption(isCorrect ? 'correct' : 'wrong')
+    if (!isCorrect) {
+      saveWordProgress(current.id, calculateSrs(getWordProgress(current.id), 'again'))
+    }
 
     if (isCorrect) {
       setTimeout(() => playSuccess(), 80)
@@ -139,7 +143,7 @@ export default function Quiz() {
     if (isEggCooldownElapsed()) {
       let studiedCount = 0
       try {
-        const raw = JSON.parse(localStorage.getItem('srsProgress') || '{}')
+        const raw = loadAllProgress()
         studiedCount = Object.keys(raw).length
       } catch {}
       const milestone = checkMilestone(studiedCount)
@@ -347,7 +351,7 @@ export default function Quiz() {
         </div>
 
         {/* Error explanation card */}
-        {showResult && selected !== current.correctAnswer && current.example && (
+        {showResult && selected !== current.correctAnswer && (
           <motion.div
             initial={{ opacity: 0, y: -12, height: 0 }}
             animate={{ opacity: 1, y: 0, height: 'auto' }}
@@ -357,16 +361,16 @@ export default function Quiz() {
             <div className="bg-red-50/80 border-l-4 border-red-400 rounded-xl p-4 sm:p-5">
               <div className="flex items-center gap-2 mb-3">
                 <BookOpen className="w-4 h-4 text-red-500 shrink-0" />
-                <span className="text-xs font-semibold text-red-600 uppercase tracking-wide">上下文记忆</span>
+                <span className="font-semibold text-red-700 text-sm">已加入重点回练</span>
               </div>
-              <p className="text-sm text-surface-700 leading-relaxed mb-2 italic flex items-start gap-1.5">
+              {current.tip && <p className="mb-2 text-sm">{current.tip}</p>}
+              {current.example && <><p className="text-sm text-surface-700 leading-relaxed mb-2 italic flex items-start gap-1.5">
                 <span>"{current.example}"</span>
                 <SpeakerBtn text={current.example} className="mt-0.5" />
               </p>
               <p className="text-xs text-surface-500 leading-relaxed">
                 {current.exampleTranslation}
-              </p>
-              <WordImage word={current} className="mb-3" />
+              </p></>}
               <div className="mt-3 pt-3 border-t border-red-200/60 flex items-center gap-2">
                 <span className="text-[11px] px-1.5 py-0.5 bg-red-100 text-red-600 rounded font-medium">{current.pos}</span>
                 <span className="text-xs text-surface-400">

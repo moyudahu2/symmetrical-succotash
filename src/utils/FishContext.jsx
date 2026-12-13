@@ -1,3 +1,4 @@
+import { localDay } from './date.js'
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { recordCheckIn } from './humorConstants'
 
@@ -21,7 +22,7 @@ function saveCheckIn(date) {
 }
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localDay()
 }
 
 const FishContext = createContext(null)

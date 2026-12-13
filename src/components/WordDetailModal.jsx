@@ -172,7 +172,7 @@ export default function WordDetailModal({ word, onClose }) {
               </div>
             </div>
 
-            {/* Example */}
+            {word.tip && <p className="rounded-xl p-4 mb-4 bg-indigo-50 text-indigo-800 text-sm">{word.tip}</p>}
             {word.example ? (
               <div className="bg-gradient-to-br from-primary-50/40 to-white rounded-xl border border-primary-100/60 p-4 mb-4">
                 <div className="flex items-center gap-2 mb-2">

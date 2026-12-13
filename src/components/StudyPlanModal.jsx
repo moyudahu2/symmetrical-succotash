@@ -42,7 +42,14 @@ export default function StudyPlanModal({ onClose }) {
           </button>
         </div>
 
-        {/* Sliders */}
+        <div className="grid grid-cols-4 gap-2 mb-5">
+          {['摆烂','佛系','正常','卷王'].map((name,i) => {
+            const n = [10,20,50,100][i]
+            return <button key={name} onClick={() => update('dailyNewWords',n)} aria-pressed={plan.dailyNewWords===n}
+              className={'rounded-xl py-2 text-sm '+(plan.dailyNewWords===n?'bg-indigo-600 text-white':'bg-slate-100 text-slate-700')}>
+              {name}<span className="block text-xs">{n} 词</span></button>
+          })}
+        </div>
         <div className="space-y-6">
           <SettingSlider
             icon={BookOpen}
@@ -51,7 +58,7 @@ export default function StudyPlanModal({ onClose }) {
             value={plan.dailyNewWords}
             onChange={v => update('dailyNewWords', v)}
             min={1}
-            max={50}
+            max={100}
             unit="个"
             color="accent"
           />

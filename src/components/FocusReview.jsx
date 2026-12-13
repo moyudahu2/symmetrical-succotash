@@ -1,3 +1,5 @@
+import RatingBar from './RatingBar'
+import { markWordStudied } from '../utils/studyPlan'
 import { useState, useEffect, useMemo } from 'react'
 import { Star, Volume2, AlertTriangle, TrendingDown, BookOpen, ArrowLeft, Check, X, RotateCcw } from 'lucide-react'
 import wordsData from '../data/words'
@@ -106,7 +108,8 @@ export default function FocusReview() {
     loadWords()
   }
 
-  function handleResponse(isKnown) {
+  function handleResponse(grade) {
+    const isKnown = grade === 'good' || grade === 'easy'
     if (!currentWord || animating) return
     setAnimating(true)
     setFlash(isKnown ? 'known' : 'unknown')
@@ -116,8 +119,9 @@ export default function FocusReview() {
     setTimeout(() => { setHumorMsg(null); setHumorEmoji(null) }, 2000)
 
     const prevProgress = getWordProgress(currentWord.id)
-    const newSrs = calculateSrs(prevProgress, isKnown)
+    const newSrs = calculateSrs(prevProgress, grade)
     saveWordProgress(currentWord.id, newSrs)
+    markWordStudied(currentWord.id, prevProgress)
 
     setTimeout(() => {
       setFlash(null)
@@ -157,10 +161,10 @@ export default function FocusReview() {
     const reviewBack = (
       <button
         onClick={exitReview}
-        className="fixed top-4 left-4 z-40 flex items-center gap-1.5 px-3.5 py-2.5 bg-white/80 backdrop-blur-md border border-surface-100/80 rounded-xl text-xs font-medium text-surface-500 hover:text-surface-800 hover:border-surface-200 shadow-soft hover:shadow-md transition-all duration-200 active:scale-95 min-h-[44px]"
+        className="study-back flex items-center gap-1.5 px-3.5 py-2.5 bg-white/80 backdrop-blur-md border border-surface-100/80 rounded-xl text-xs font-medium text-surface-500 hover:text-surface-800 hover:border-surface-200 shadow-soft hover:shadow-md transition-all duration-200 active:scale-95 min-h-[44px]"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span className="hidden sm:inline">返回列表</span>
+        <span className="inline">返回列表</span>
       </button>
     )
 
@@ -269,38 +273,16 @@ export default function FocusReview() {
                   </span>
                   <h3 className="text-2xl sm:text-3xl font-bold text-surface-800 leading-snug">{currentWord.definition}</h3>
                 </div>
-                <WordImage word={currentWord} className="mb-3" />
-                <div className="bg-gradient-to-br from-surface-50 to-surface-100/30 rounded-xl p-4 text-left border border-surface-100">
-                  <p className="text-surface-600 text-sm mb-1.5 leading-relaxed italic flex items-start gap-1.5">
-                    <span>"{currentWord.example}"</span>
-                    <SpeakerBtn text={currentWord.example} className="mt-0.5" />
-                  </p>
-                  <p className="text-surface-400 text-xs">{currentWord.exampleTranslation}</p>
-                </div>
+            {currentWord.tip && <p className="text-sm text-indigo-700 mb-3 text-center">{currentWord.tip}</p>}
+            {currentWord.example ? <div className="rounded-xl bg-slate-50 p-4">
+              <p className="flex gap-2 justify-between text-slate-800 leading-relaxed">{currentWord.example}<SpeakerBtn text={currentWord.example}/></p>
+              <p className="mt-2 text-sm text-slate-600">{currentWord.exampleTranslation}</p>
+            </div> : <p className="text-center text-sm text-slate-500">翻回正面，试着用这个词造个句子。</p>}
               </div>
             </div>
           </div>
 
-          {/* Buttons */}
-          <div className="flex gap-3 sm:gap-4">
-            <button
-              onClick={() => handleResponse(false)}
-              disabled={animating}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 bg-white border-2 border-red-200 text-red-500 rounded-xl hover:bg-red-50 hover:border-red-300 btn-press font-medium disabled:opacity-50 transition-all duration-200 min-h-[52px]"
-            >
-              <X className="w-5 h-5" />
-              <span className="hidden xs:inline">不认识</span>
-            </button>
-            <div className="flex items-center text-surface-200 text-xs font-medium">或</div>
-            <button
-              onClick={() => handleResponse(true)}
-              disabled={animating}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 btn-press font-medium disabled:opacity-50 transition-all duration-200 min-h-[52px]"
-            >
-              <Check className="w-5 h-5" />
-              <span className="hidden xs:inline">认识</span>
-            </button>
-          </div>
+        <RatingBar word={currentWord} disabled={animating} onRate={handleResponse}/>
 
           {/* Humor feedback */}
           {humorMsg && (

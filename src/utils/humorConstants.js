@@ -1,3 +1,4 @@
+import { localDay } from './date.js'
 // ─── 幽默文案系统 ───
 
 export const LOADING = [
@@ -178,7 +179,7 @@ export function pick(arr) {
 
 // ─── checkinLog management (used by FishContext / app init) ───
 export function recordCheckIn() {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localDay()
   let log
   try { log = JSON.parse(localStorage.getItem('checkinLog') || '[]') } catch { log = [] }
   const last = log[log.length - 1]

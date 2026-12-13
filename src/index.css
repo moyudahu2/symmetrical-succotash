@@ -390,3 +390,30 @@
 .confetti-particle {
   animation: confetti-burst 0.8s ease-out forwards;
 }
+
+.today-panel {
+  background: radial-gradient(ellipse at 98% 0%,#7573ed,transparent 65%),linear-gradient(120deg,#312e81,#4941c4);
+}
+.study-back { align-self:flex-start; margin-bottom:12px; flex-shrink:0 }
+#root .card-flip { height:auto; min-height:clamp(310px,45dvh,450px); }
+.card-flip .card-flip-inner { display:grid; height:auto; min-height:inherit }
+.card-flip .card-face {
+  position:relative; grid-area:1/1; min-width:0; padding:60px 20px 28px;
+  overflow-wrap:anywhere; gap:6px;
+}
+.card-flip .card-back h3 { font-size:clamp(18px,5vw,24px);line-height:1.55 }
+.card-flip h2 { font-size:clamp(24px,7.6vw,44px);text-align:center }
+.card-flip .card-face .text-surface-300, .card-flip .card-face .text-surface-400,
+#root .text-surface-400 { color:#52627a }
+.card-flip-inner:not(.flipped) .card-back,.card-flip-inner.flipped .card-face:not(.card-back){pointer-events:none}
+@media (pointer:coarse),(max-width:640px) {
+  .keyboard-tip {display:none}
+  .study-back {margin-bottom:8px}
+  .study-back:has(+ #wordlist-search) {margin:8px 0 0 16px}
+}
+.pet {left:38%; animation: swim 7s ease-in-out infinite alternate}
+@keyframes swim { from{left:12%;transform:translateY(8px)} to{left:70%;transform:translateY(-4px)} }
+@media (prefers-reduced-motion:reduce) {
+  .pet {animation:none}
+  .card-flip-inner {transition:none}
+}

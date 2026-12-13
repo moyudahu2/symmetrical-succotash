@@ -1,3 +1,5 @@
+import RatingBar from './RatingBar'
+import { getPlanSummary } from '../utils/studyPlan'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, X, RotateCcw, Volume2, Star, ArrowRight, MessageCircle } from 'lucide-react'
@@ -53,16 +55,6 @@ export default function Flashcard() {
       }
 
       const progress = loadAllProgress()
-      const plan = loadPlan()
-      const todayP = getTodayProgress()
-
-      // Boundary check: if target <= completed, treat as done
-      const reviewDone = todayP.reviewDone >= plan.dailyReviewLimit
-      const newDone = todayP.newDone >= plan.dailyNewWords
-      if (reviewDone && newDone) {
-        setIsDone(true)
-        return
-      }
 
       const queue = getTodayQueue(wordsData, progress)
       if (queue.length === 0) {
@@ -88,8 +80,9 @@ export default function Flashcard() {
     if (currentWord) setStarred(isStarred(currentWord.id))
   }, [currentWord?.id])
 
-  const handleResponse = useCallback((isKnown) => {
-    if (!currentWord || animating) {
+  const handleResponse = useCallback((grade) => {
+    const isKnown = grade === 'good' || grade === 'easy'
+    if (!currentWord || animating || isDone || showEgg) {
       if (!currentWord) console.warn('[Flashcard] handleResponse: no currentWord')
       if (animating) console.warn('[Flashcard] handleResponse: animating, skipped')
       return
@@ -126,12 +119,14 @@ export default function Flashcard() {
     // Schedule SRS save + advancement — must always run to prevent stuck UI
     requestAnimationFrame(() => {
       try {
-        const newSrs = calculateSrs(prevProgress, isKnown)
+        const newSrs = calculateSrs(prevProgress, grade)
         saveWordProgress(currentWord.id, newSrs)
         markWordStudied(currentWord.id, prevProgress)
         console.log(`[Flashcard] SRS saved for "${currentWord.word}"`)
       } catch (err) {
-        console.error('[Flashcard] SRS save failed:', err)
+        setLoadingError('未能保存进度，请检查浏览器存储空间后重试。')
+        setAnimating(false)
+        return
       }
 
       // Non-critical: milestone egg
@@ -159,7 +154,7 @@ export default function Flashcard() {
         setAnimating(false)
       }, 450)
     })
-  }, [currentWord, currentIndex, dueWords.length, animating])
+  }, [currentWord, currentIndex, dueWords.length, animating, isDone, showEgg, consecCorrect, addFish])
 
 
   const { speaking, autoplayBlocked, toggle: speakWord, speak, preload } = useTTS()
@@ -174,8 +169,10 @@ export default function Flashcard() {
     function onKeyDown(e) {
       if (animatingRef.current) return
       if (!currentWord) return
-      if (e.key === 'ArrowLeft') { e.preventDefault(); handleRef.current(false) }
-      if (e.key === 'ArrowRight') { e.preventDefault(); handleRef.current(true) }
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+      const grade = ({ArrowLeft:'again', ArrowRight:'good', 1:'again', 2:'hard', 3:'good', 4:'easy'})[e.key]
+      if (grade) { e.preventDefault(); handleRef.current(grade) }
+      if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setFlipped(v => !v) }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -218,8 +215,7 @@ export default function Flashcard() {
   if (isDone) {
     const plan = loadPlan()
     const todayP = getTodayProgress()
-    const planAdjusted = (todayP.reviewDone > 0 || todayP.newDone > 0) &&
-      (todayP.reviewDone < plan.dailyReviewLimit || todayP.newDone < plan.dailyNewWords)
+    const {nextRetry, totalRemaining} = getPlanSummary(wordsData, loadAllProgress())
     return (
       <div className="flex flex-col items-center justify-center py-16 px-4">
         <div className="bg-white rounded-2xl shadow-soft-lg p-8 sm:p-10 text-center max-w-md w-full animate-[scale-in_0.4s_cubic-bezier(0.34,1.56,0.64,1)]">
@@ -230,21 +226,19 @@ export default function Flashcard() {
             </div>
           </div>
           <h2 className="text-2xl font-bold text-surface-800 mb-2 font-display">
-            {planAdjusted ? '暂无更多任务' : pick(DONE)}
+            {totalRemaining ? '又有单词到期啦' : '本轮完成，咸鱼翻身！'}
           </h2>
           <p className="text-surface-400 mb-6">
-            {planAdjusted
-              ? '当前计划量已低于已完成量，试试调整计划或重置进度'
-              : '太棒了，今天的学习计划已完成。'}
+            {nextRetry ? '下次回练约在 ' + new Date(nextRetry).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : '回到学习主页查看今日安排。'}
           </p>
           <div className="bg-gradient-to-br from-surface-50 to-surface-100/50 rounded-xl p-5 mb-6 text-left border border-surface-100">
             <div className="grid grid-cols-2 gap-4">
               <div className="text-center p-3 bg-white rounded-lg shadow-sm">
-                <div className="text-xl font-bold text-primary-500">{todayP.reviewDone}<span className="text-sm text-surface-400 font-normal">/{plan.dailyReviewLimit}</span></div>
+              <strong>{todayP.reviewDone} 次</strong>
                 <div className="text-xs text-surface-400 mt-0.5">复习</div>
               </div>
               <div className="text-center p-3 bg-white rounded-lg shadow-sm">
-                <div className="text-xl font-bold text-accent-500">{todayP.newDone}<span className="text-sm text-surface-400 font-normal">/{plan.dailyNewWords}</span></div>
+              <strong>{todayP.newDone} 词</strong>
                 <div className="text-xs text-surface-400 mt-0.5">新词</div>
               </div>
             </div>
@@ -254,7 +248,7 @@ export default function Flashcard() {
               onClick={() => navigate('/study')}
               className="inline-flex items-center justify-center gap-2 w-full px-6 py-4 bg-white border-2 border-primary-200 text-primary-600 rounded-xl hover:bg-primary-50 hover:border-primary-300 btn-press font-medium transition-all duration-200"
             >
-              <span>继续学习</span>
+              <span>返回学习主页</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
@@ -376,14 +370,11 @@ export default function Flashcard() {
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-bold text-surface-800 leading-snug">{currentWord.definition}</h3>
               </div>
-              <WordImage word={currentWord} className="mb-3" />
-              <div className="bg-gradient-to-br from-surface-50 to-surface-100/30 rounded-xl p-4 text-left border border-surface-100">
-                <p className="text-surface-600 text-sm mb-1.5 leading-relaxed italic flex items-start gap-1.5">
-                  <span>"{currentWord.example}"</span>
-                  <SpeakerBtn text={currentWord.example} className="mt-0.5" />
-                </p>
-                <p className="text-surface-400 text-xs">{currentWord.exampleTranslation}</p>
-              </div>
+            {currentWord.tip && <p className="text-sm text-indigo-700 mb-3 text-center">{currentWord.tip}</p>}
+            {currentWord.example ? <div className="rounded-xl bg-slate-50 p-4">
+              <p className="flex gap-2 justify-between text-slate-800 leading-relaxed">{currentWord.example}<SpeakerBtn text={currentWord.example}/></p>
+              <p className="mt-2 text-sm text-slate-600">{currentWord.exampleTranslation}</p>
+            </div> : <p className="text-center text-sm text-slate-500">翻回正面，试着用这个词造个句子。</p>}
             </div>
           </div>
         </div>
@@ -413,32 +404,8 @@ export default function Flashcard() {
           </div>
         )}
 
-        {/* Action buttons */}
-        <div className="flex gap-3 sm:gap-4">
-          <button
-            onClick={() => handleResponse(false)}
-            disabled={animating}
-            className="flex-1 flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-2 border-red-200 text-red-500 rounded-xl hover:bg-red-50 hover:border-red-300 hover:text-red-600 btn-press font-medium disabled:opacity-50 transition-all duration-200 min-h-[52px] shadow-sm hover:shadow-md"
-          >
-            <X className="w-5 h-5" />
-            <span className="hidden xs:inline">不认识</span>
-          </button>
-          <div className="flex items-center justify-center w-12 text-surface-200 text-xs font-medium">或</div>
-          <button
-            onClick={() => handleResponse(true)}
-            disabled={animating}
-            className="flex-1 flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 btn-press font-medium disabled:opacity-50 transition-all duration-200 min-h-[52px] shadow-md hover:shadow-lg active:shadow-sm"
-          >
-            <Check className="w-5 h-5" />
-            <span className="hidden xs:inline">认识</span>
-          </button>
-        </div>
-
-        {/* Keyboard hint */}
-        <p className="text-center text-xs text-surface-300 mt-4">
-          按 <kbd className="px-1.5 py-0.5 bg-surface-100 rounded text-surface-400 font-mono text-[11px] border border-surface-200">←</kbd> 不认识 ·
-          按 <kbd className="px-1.5 py-0.5 bg-surface-100 rounded text-surface-400 font-mono text-[11px] border border-surface-200">→</kbd> 认识
-        </p>
+        <RatingBar word={currentWord} disabled={animating} onRate={handleResponse}/>
+        <p className="keyboard-tip text-center text-xs text-slate-500 mt-4">空格翻面 · 1–4 评价 · ← 忘了 · → 认识</p>
 
         {/* Humor feedback */}
         {humorMsg && (

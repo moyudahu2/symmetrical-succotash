@@ -1,3 +1,4 @@
+import { localDay } from './date.js'
 const STORAGE_KEY = 'cet4-word-progress'
 const STREAK_KEY = 'cet4-study-dates'
 const STARRED_KEY = 'cet4-starred-words'
@@ -14,48 +15,35 @@ const defaultSrs = {
   lastResult: null,
 }
 
-// SM-2 simplified spaced repetition algorithm
-export function calculateSrs(wordProgress, isKnown) {
-  const srs = { ...wordProgress }
+// Four-grade adaptation. Older callers may still pass a boolean.
+export function calculateSrs(previous, grade, now = new Date()) {
+  const p = { ...defaultSrs, ...previous }
+  const rating = grade === true ? 'good' : grade === false ? 'again' : grade
+  const known = rating === 'good' || rating === 'easy'
+  const easy = rating === 'easy'
+  const again = rating === 'again'
+  p.repetitions = known ? p.repetitions + 1 : 0
+  p.consecutiveIncorrect = known ? 0 : (p.consecutiveIncorrect || 0) + 1
+  p.lastResult = known
+  p.correctCount += Number(known)
+  p.incorrectCount += Number(!known)
+  const days = p.repetitions <= 1 ? (easy ? 7 : 3)
+    : Math.max(p.interval + 1, Math.round(p.interval * p.easeFactor * (easy ? 1.3 : 1)))
+  p.interval = known ? Math.min(365, days) : again ? 0 : 1
+  p.easeFactor = Math.max(1.3, Math.min(3, p.easeFactor + (easy ? .15 : known ? .05 : again ? -.2 : -.1)))
+  const next = new Date(now)
+  if (again) next.setTime(now.getTime() + 600000)
+  else next.setDate(next.getDate() + p.interval)
+  p.nextReviewAt = again ? next.getTime() : null
+  p.nextReviewDate = localDay(next)
+  p.status = p.repetitions >= 5 ? 'mastered' : known ? 'reviewing' : 'learning'
+  return p
+}
 
-  if (isKnown) {
-    srs.repetitions += 1
-    srs.consecutiveIncorrect = 0
-    srs.lastResult = true
-
-    if (srs.repetitions === 1) {
-      srs.interval = 1
-    } else if (srs.repetitions === 2) {
-      srs.interval = 3
-    } else {
-      srs.interval = Math.round(srs.interval * srs.easeFactor)
-    }
-
-    srs.easeFactor = Math.max(1.3, srs.easeFactor + 0.1)
-    srs.correctCount = (srs.correctCount || 0) + 1
-  } else {
-    srs.repetitions = 0
-    srs.interval = 1
-    srs.consecutiveIncorrect = (srs.consecutiveIncorrect || 0) + 1
-    srs.lastResult = false
-    srs.easeFactor = Math.max(1.3, srs.easeFactor - 0.2)
-    srs.incorrectCount = (srs.incorrectCount || 0) + 1
-  }
-
-  const nextDate = new Date()
-  nextDate.setDate(nextDate.getDate() + srs.interval)
-  srs.nextReviewDate = nextDate.toISOString().split('T')[0]
-
-  const total = (srs.correctCount || 0) + (srs.incorrectCount || 0)
-  if (total >= 5 && (srs.correctCount || 0) / total >= 0.8) {
-    srs.status = 'mastered'
-  } else if (srs.repetitions > 0) {
-    srs.status = 'reviewing'
-  } else {
-    srs.status = 'learning'
-  }
-
-  return srs
+export function isDue(p, now = new Date()) {
+  if (!p || p.status === 'new') return false
+  return p.nextReviewAt ? p.nextReviewAt <= now.getTime()
+    : !!p.nextReviewDate && p.nextReviewDate <= localDay(now)
 }
 
 export function loadAllProgress() {
@@ -84,7 +72,7 @@ export function getDefaultSrs() {
 }
 
 export function recordStudyDate() {
-  const today = new Date().toISOString().split('T')[0]
+  const today = localDay()
   const dates = loadStudyDates()
   if (!dates.includes(today)) {
     dates.push(today)
@@ -106,8 +94,8 @@ export function calculateStreak() {
   if (dates.length === 0) return 0
 
   let streak = 1
-  const today = new Date().toISOString().split('T')[0]
-  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0]
+  const today = localDay()
+  const yesterday = localDay(new Date(new Date().setDate(new Date().getDate()-1)))
 
   if (dates[0] !== today && dates[0] !== yesterday) return 0
 
@@ -130,26 +118,13 @@ export function getMasteredCount() {
 }
 
 export function getDueWords(wordList) {
-  const today = new Date().toISOString().split('T')[0]
   const all = loadAllProgress()
-
-  return wordList.filter(w => {
-    const prog = all[w.id]
-    if (!prog) return true
-    if (prog.status === 'mastered') return false
-    return !prog.nextReviewDate || prog.nextReviewDate <= today
-  })
+  const now = new Date()
+  return wordList.filter(w => isDue(all[w.id], now))
 }
 
 export function getTodayReviewCount(wordList) {
-  const today = new Date().toISOString().split('T')[0]
-  const all = loadAllProgress()
-  return wordList.filter(w => {
-    const prog = all[w.id]
-    if (!prog) return false
-    if (prog.status === 'mastered') return false
-    return prog.nextReviewDate === today
-  }).length
+  return getDueWords(wordList).length
 }
 
 export function getOverallPercent(wordList) {

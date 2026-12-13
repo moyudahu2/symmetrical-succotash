@@ -1,3 +1,4 @@
+import BackupPanel from './BackupPanel'
 import { useEffect, useState } from 'react'
 import wordsData from '../data/words'
 import {
@@ -107,7 +108,7 @@ export default function Dashboard() {
           className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm text-surface-500 hover:text-surface-700 bg-surface-50 hover:bg-surface-100 border border-surface-200 rounded-xl transition-all duration-200 min-h-[44px]"
         >
           <Settings className="w-3.5 h-3.5" />
-          <span className="hidden xs:inline">计划</span>
+          <span className="inline">计划</span>
         </button>
       </div>
 
@@ -164,26 +165,27 @@ export default function Dashboard() {
               <h3 className="font-semibold text-surface-700 text-sm">今日任务进度</h3>
             </div>
             <span className="text-xs text-surface-400 bg-surface-50 px-2 py-1 rounded-full">
-              {summary.todayLog.reviewDone + summary.todayLog.newDone} / {summary.plan.dailyReviewLimit + summary.plan.dailyNewWords}
+              {summary.todayLog.reviewDone + summary.todayLog.newDone} / {summary.todayLog.reviewDone + summary.todayLog.newDone + summary.totalRemaining}
             </span>
           </div>
           <div className="space-y-3">
             <ProgressMini
               label="复习"
               done={summary.todayLog.reviewDone}
-              total={summary.plan.dailyReviewLimit}
+              total={summary.todayLog.reviewDone + summary.reviewRemaining}
               color="from-primary-400 to-primary-500"
             />
             <ProgressMini
               label="新词"
               done={summary.todayLog.newDone}
-              total={summary.plan.dailyNewWords}
+              total={summary.todayLog.newDone + summary.newRemaining}
               color="from-accent-400 to-accent-500"
             />
           </div>
         </div>
       )}
 
+      <BackupPanel />
       {/* Overall progress */}
       <div className="bg-white rounded-xl shadow-soft p-5 border border-surface-100 mb-4">
         <div className="flex items-center justify-between mb-3">
@@ -226,7 +228,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {showPlan && <StudyPlanModal onClose={() => setShowPlan(false)} />}
+      {showPlan && <StudyPlanModal onClose={() => { setShowPlan(false); setSummary(getPlanSummary(wordsData, loadAllProgress())) }} />}
     </div>
   )
 }

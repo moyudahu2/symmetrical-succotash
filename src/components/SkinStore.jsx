@@ -1,3 +1,4 @@
+import Aquarium from './Aquarium'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ShoppingBag, Lock, Sparkles, Fish } from 'lucide-react'
@@ -36,7 +37,7 @@ export default function SkinStore() {
           </div>
         </div>
 
-        {/* Skin grid */}
+        <Aquarium store />
         <div className="space-y-4">
           {SKINS.map((skin, i) => {
             const isUnlocked = unlocked.includes(skin.id)

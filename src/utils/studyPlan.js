@@ -1,3 +1,5 @@
+import { localDay as today } from './date.js'
+import { isDue } from './srs.js'
 const PLAN_KEY = 'cet4-study-plan'
 const LOG_KEY = 'cet4-daily-log'
 
@@ -32,98 +34,46 @@ function saveDailyLog(log) {
   localStorage.setItem(LOG_KEY, JSON.stringify(log))
 }
 
-function today() {
-  return new Date().toISOString().split('T')[0]
-}
-
-export function markWordStudied(wordId, progress) {
+export function markWordStudied(wordId, previous) {
   const log = loadDailyLog()
   const day = today()
-  if (!log[day]) log[day] = { newDone: 0, reviewDone: 0, wordIds: [] }
-  if (log[day].wordIds.includes(wordId)) return
-  log[day].wordIds.push(wordId)
-  if (progress.status === 'new' || (!progress.nextReviewDate)) {
-    log[day].newDone += 1
-  } else {
-    log[day].reviewDone += 1
-  }
+  const entry = log[day] ||= { newDone: 0, reviewDone: 0, wordIds: [] }
+  if (!entry.wordIds.includes(wordId)) entry.wordIds.push(wordId)
+  if (previous.status === 'new' || !previous.nextReviewDate) entry.newDone++
+  else entry.reviewDone++
   saveDailyLog(log)
 }
 
 export function getTodayProgress() {
-  const log = loadDailyLog()
-  const day = today()
-  return log[day] || { newDone: 0, reviewDone: 0, wordIds: [] }
+  return loadDailyLog()[today()] || { newDone: 0, reviewDone: 0, wordIds: [] }
 }
 
-export function getTodayQueue(wordList, progress) {
+function tasks(words, progress) {
+  const now = new Date()
   const plan = loadPlan()
-  const day = today()
-  const log = loadDailyLog()
-  const todayLog = log[day] || { newDone: 0, reviewDone: 0, wordIds: [] }
-
-  // Boundary guard: if target <= completed, return empty (task is done)
-  if (todayLog.reviewDone >= plan.dailyReviewLimit && todayLog.newDone >= plan.dailyNewWords) {
-    return []
-  }
-
-  const isReviewWord = (w) => {
-    const p = progress[w.id]
-    if (!p) return false
-    if (p.status === 'mastered') return false
-    return !!p.nextReviewDate && p.nextReviewDate <= day
-  }
-
-  const isNewWord = (w) => {
-    return !progress[w.id]
-  }
-
-  const alreadyDone = todayLog.wordIds || []
-
-  const reviewWords = wordList
-    .filter(w => isReviewWord(w) && !alreadyDone.includes(w.id))
-    .sort(() => Math.random() - 0.5)
-
-  const newWords = wordList
-    .filter(w => isNewWord(w) && !alreadyDone.includes(w.id))
-    .sort(() => Math.random() - 0.5)
-
-  const remainingReviewSlots = Math.max(0, plan.dailyReviewLimit - todayLog.reviewDone)
-  const remainingNewSlots = Math.max(0, plan.dailyNewWords - todayLog.newDone)
-
-  const queue = [
-    ...reviewWords.slice(0, remainingReviewSlots),
-    ...newWords.slice(0, remainingNewSlots),
-  ]
-
-  return queue
+  const todayLog = getTodayProgress()
+  const due = words.filter(w => isDue(progress[w.id], now))
+    .sort((a,b) => progress[a.id].nextReviewDate.localeCompare(progress[b.id].nextReviewDate))
+  const fresh = words.filter(w => !progress[w.id] || progress[w.id].status === 'new')
+  const reviewRemaining = Math.min(due.length, Math.max(0, plan.dailyReviewLimit - todayLog.reviewDone))
+  const newRemaining = Math.min(fresh.length, Math.max(0, plan.dailyNewWords - todayLog.newDone))
+  const waiting = Object.values(progress).map(p => p.nextReviewAt).filter(t => t > now.getTime())
+  return { due, fresh, summary: {
+    todayLog, plan, totalReviewDue: due.length, totalNewAvailable: fresh.length,
+    reviewRemaining, newRemaining, totalRemaining: reviewRemaining + newRemaining,
+    nextRetry: waiting.length ? Math.min(...waiting) : null,
+  }}
 }
 
-export function getPlanSummary(wordList, progress) {
-  const plan = loadPlan()
-  const day = today()
-  const log = loadDailyLog()
-  const todayLog = log[day] || { newDone: 0, reviewDone: 0 }
+export function getPlanSummary(words, progress) {
+  return tasks(words, progress).summary
+}
 
-  const isReviewWord = (w) => {
-    const p = progress[w.id]
-    if (!p) return false
-    if (p.status === 'mastered') return false
-    return !!p.nextReviewDate && p.nextReviewDate <= day
-  }
-
-  const isNewWord = (w) => !progress[w.id]
-
-  const totalReviewDue = wordList.filter(w => isReviewWord(w)).length
-  const totalNewAvailable = wordList.filter(w => isNewWord(w)).length
-
-  return {
-    plan,
-    todayLog,
-    totalReviewDue,
-    totalNewAvailable,
-    reviewRemaining: Math.max(0, plan.dailyReviewLimit - todayLog.reviewDone),
-    newRemaining: Math.max(0, plan.dailyNewWords - todayLog.newDone),
-    totalRemaining: Math.max(0, plan.dailyReviewLimit - todayLog.reviewDone) + Math.max(0, plan.dailyNewWords - todayLog.newDone),
-  }
+export function getTodayQueue(words, progress) {
+  const { due, fresh, summary } = tasks(words, progress)
+  // Stable order for the day, even if the learner leaves halfway through.
+  const seed = Number(today().replaceAll('-', ''))
+  const rank = w => Math.imul((w.id ^ seed), 2654435761) >>> 0
+  fresh.sort((a,b) => rank(a) - rank(b))
+  return [...due.slice(0, summary.reviewRemaining), ...fresh.slice(0, summary.newRemaining)]
 }
