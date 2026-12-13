@@ -18,12 +18,12 @@ import { LOADING, CORRECT, WRONG, DONE, EMOJI_CORRECT, EMOJI_WRONG, PROGRESS_PHR
 const FILTERS = [
   { key: 'all', label: '全部重点词', icon: AlertTriangle },
   { key: 'starred', label: '收藏', icon: Star },
-  { key: 'difficult', label: '高错误', icon: TrendingDown },
+  { key: 'difficult', label: '高频错词', icon: TrendingDown },
   { key: 'weak', label: '薄弱词', icon: BookOpen },
 ]
 
 export default function FocusReview() {
-  const [filter, setFilter] = useState('starred')
+  const [filter, setFilter] = useState('all')
   const [words, setWords] = useState([])
   const [reviewMode, setReviewMode] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -307,7 +307,7 @@ export default function FocusReview() {
       </div>
 
       {/* Filter tabs */}
-      <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1 mb-4">
+      <div className="flex flex-wrap gap-2 pb-1 mb-4">
         {filterTabs}
       </div>
 
@@ -331,7 +331,7 @@ export default function FocusReview() {
       {words.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-surface-400">
           <AlertTriangle className="w-10 h-10 mb-3 opacity-30" />
-          <p className="text-sm">暂无重点词</p>
+          <p className="text-sm">当前分类暂无单词</p>
           <p className="text-xs text-surface-300 mt-1">完成一些学习任务后，这里会出现需要重点复习的单词</p>
         </div>
       ) : (
@@ -354,7 +354,7 @@ export default function FocusReview() {
                 className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-all duration-200 shrink-0 star-btn ${
                   starred.has(w.id)
                     ? 'text-yellow-500 hover:text-yellow-600'
-                    : 'text-surface-300 hover:text-yellow-500 opacity-0 group-hover:opacity-100 focus:opacity-100'
+                    : 'text-slate-400 hover:text-yellow-500'
                 }`}
               >
                 <Star className={`w-4 h-4 ${starred.has(w.id) ? 'fill-yellow-500' : ''} ${starAnimId === w.id ? 'star-pop' : ''}`} onAnimationEnd={() => setStarAnimId(null)} />
