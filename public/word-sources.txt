@@ -1,0 +1,45 @@
+咸鱼学英语 · 双语例句来源
+
+部分新增英汉例句选编自 KyleBing/english-vocabulary，按词义和句长筛选，部分文字及标点有所调整。其余为本站已有或本次另行编写的例句。
+https://github.com/KyleBing/english-vocabulary
+
+Source files (Git blob SHA):
+full_line_jsonl/sentence/正序/四级.jsonl  6ab5966d464928e44339985b5560d91a1da64827
+full_line_jsonl/sentence/正序/高中.jsonl  1859433a3eca0e25f86f1b4997a8d93dc18e2e01
+full_line_jsonl/sentence/正序/初中.jsonl  be41fe813f46f67291c2f1adb3b9b798f3b3ca84
+full_line_jsonl/sentence/正序/六级.jsonl  811f5f4116de8b863dac080d7ad520997c9aacaf
+full_line_jsonl/sentence/正序/SAT.jsonl  39eb789e967b1a964a7393f0130dafb4e8300919
+full_line_tsv/sentence/正序/考研.txt  7bbfa7c2dc40af4f6e8c120c700584e339cf66b2
+full_line_tsv/sentence/正序/托福.txt  488f781b9c613815c70476e8fabdd9aca6a5a79a
+full_line_tsv/sentence/正序/专八.txt  8695586ad319d6495b8d851785d7fb91292a01dc
+full_line_tsv/sentence/正序/雅思.txt  91630d21cc60592eb9b740ded6f4c47d8364a75c
+full_line_tsv/sentence/正序/商务英语.txt  e7a3b9af4204b35494fbc11473cd05bc71cac351
+
+BSD 3-Clause License
+
+Copyright (c) 2022-2026, KyleBing
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

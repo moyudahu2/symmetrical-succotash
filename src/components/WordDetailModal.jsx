@@ -178,6 +178,7 @@ export default function WordDetailModal({ word, onClose }) {
                 <div className="flex items-center gap-2 mb-2">
                   <BookOpen className="w-4 h-4 text-primary-500 shrink-0" />
                   <span className="text-xs font-semibold text-primary-600 uppercase tracking-wide">例句</span>
+                  <a className="ml-auto text-xs text-indigo-700 hover:underline" href={import.meta.env.BASE_URL + 'word-sources.txt'} target="_blank" rel="noopener noreferrer">例句来源</a>
                 </div>
                 <p className="text-sm text-surface-700 leading-relaxed mb-2 italic flex items-start gap-1.5">
                   <span>"{highlightKeyword(word.example, word.word)}"</span>
