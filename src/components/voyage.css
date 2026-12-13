@@ -1,0 +1,123 @@
+.voyage{--ink:#123452;--sea:#11625f;--fog:#566e85;--paper:#fff;--tint:#e5f5f1;min-height:100dvh;background:linear-gradient(160deg,var(--skin-primary-light,#eaf4ff),#f4f7fa 510px);color:var(--ink);font-size:14px;line-height:1.55}
+.vwrap{width:min(100%,720px);padding:0 18px calc(106px + env(safe-area-inset-bottom));margin:auto}
+.voyage button:focus-visible,.voyage input:focus,.voyage select:focus{outline:3px solid #efac51;outline-offset:2px}
+.voyage button{transition:transform .16s,background .2s}
+.voyage button:not(:disabled):active{transform:scale(.97)}
+.voyage button:disabled{cursor:default}
+.voyage button:not(.matched):disabled{opacity:.58}
+.voyage button.good:disabled,.voyage button.bad:disabled{opacity:1}
+.voyage .lineup{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.voyage .full{width:100%}
+.mast{height:70px}
+.mast button,.sectiontitle button,.ocean button,.voyage .soft,.voyage .primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650}
+.mast button:first-child{font-size:18px;letter-spacing:-.5px;font-weight:800}
+.logo,.coin,.coin b,.event>span,.shortcuts span,.playvoice{display:grid;place-items:center}
+.logo{width:34px;height:34px;border-radius:12px;background:#0f5478;color:white;transform:rotate(-8deg)}
+.mast .coin{background:#ffffffce;font-size:13px;padding:6px 7px 6px 12px;border-radius:22px}
+.coin b{border-radius:16px;color:#995408;background:#fff1cd;padding:4px 9px}
+.voyage h1,.voyage h2,.voyage h3,.voyage strong{font-weight:750}
+.voyage h1{font-size:24px}
+.voyage h2{font-size:21px;line-height:1.42}
+.voyage h3{font-size:17px}
+.voyage h4{font-size:16px;line-height:1.6}
+.voyage .vbox p,.vwrap>p,.voyage .vbox .lineup>span{color:var(--fog);font-size:13px;line-height:1.7}
+.voyage .vbox p{margin:5px 0}
+.ocean{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#073a60,#10668a 62%,#40aeb9);border-radius:26px;padding:22px;color:#fff;box-shadow:0 10px 25px #18394f20}
+.beacon{position:absolute;z-index:-1;width:min(71%,330px);right:-4%;top:15%;pointer-events:none}
+.ocean .lineup{font-size:13px;color:#daf7ff}
+.ocean .lineup button{background:#0735566b;border:1px solid #ffffff47;padding:6px 11px;border-radius:24px;font-size:12px}
+.ocean h1{font-size:17px;margin:10px 0 0}
+.ocean .bigcount{font-size:48px;font-weight:800;line-height:1.16;font-variant-numeric:tabular-nums}
+.bigcount span{font-size:21px;color:#d3ebfa;font-weight:500}
+.meter, .voyage progress{display:block;width:100%;height:7px;border-radius:8px;background:#dde8ef;border:0;overflow:hidden;margin:14px 0 10px;appearance:none}
+.meter{width:45%;background:#ffffff4d}
+.meter i{display:block;background:#9df3cb;height:100%;border-radius:7px}
+.voyage progress::-webkit-progress-bar{background:#dce9ed}
+.voyage progress::-webkit-progress-value{background:#168f89;border-radius:7px}
+.voyage progress::-moz-progress-bar{background:#168f89}
+.mini{font-size:13px;position:relative;width:fit-content;padding:1px 5px 1px 0;text-shadow:0 1px 4px #124467}
+.voyage .primary{display:flex;width:100%;border-radius:15px;min-height:49px;background:#125d78;color:white;font-size:16px;margin-top:15px}
+.voyage .ocean .primary{background:#c1f5de;color:#0d4551}
+.smallsea{margin-bottom:16px;min-height:148px}
+.smallsea .beacon{top:-6%;right:-6%;max-width:270px}
+.smallsea h2{margin:11px 0}
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);background:#ffffffd9;border:1px solid white;padding:15px 0;border-radius:22px;margin:17px 0 24px}
+.shortcuts button{font-weight:600;font-size:13px}
+.shortcuts span{margin:0 auto 6px;border-radius:15px;background:#e6edff;color:#4962c1;width:44px;height:44px;position:relative}
+.shortcuts button:nth-child(2) span{background:#fff1d8;color:#b56b0a}
+.shortcuts button:nth-child(3) span{background:#ddf6eb;color:#167e70}
+.shortcuts button:nth-child(4) span{background:#f0e7fc;color:#8250b0}
+.shortcuts sup{position:absolute;right:-8px;top:-4px;color:white;background:#dc5451;padding:4px;line-height:1;border-radius:12px;min-width:19px;font-size:11px}
+.sectiontitle{margin:4px 0 14px}
+.sectiontitle button{font-size:13px;color:var(--sea)}
+.twos,.pairgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.features button{border-radius:21px;background:linear-gradient(135deg,#d3f1e4,#e6faf3);text-align:left;padding:17px;color:#0f5b51}
+.features button+button{background:linear-gradient(135deg,#ffe8c5,#fff2db);color:#84451b}
+.features small,.features strong,.features span,.games strong{display:block}
+.features small{font-size:12px;margin:10px 0 4px}
+.features strong{font-size:17px;line-height:1.38}
+.features span{font-size:13px;margin-top:10px}
+.voyage .vbox{border-radius:21px;border:1px solid #e3ebf1;background:white;padding:19px;margin:14px 0;box-shadow:0 4px 12px #27466304;overflow-wrap:anywhere}
+.vbox h3,.vbox h2{margin:12px 0}
+.vbox .lineup+.lineup{margin-top:11px}
+.event{width:100%;text-align:left}
+.event>span{width:42px;height:42px;background:#fff3d7;color:#b76910;border-radius:14px;flex-shrink:0}
+.event div{flex:1;margin-left:5px}
+.event p{margin:0!important}
+.visit{display:block;text-align:center;color:var(--fog);padding:10px}
+.voyage nav{position:fixed;z-index:35;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,690px);display:grid;grid-template-columns:repeat(5,1fr);background:#fffffffa;backdrop-filter:blur(16px);box-shadow:0 -4px 25px #143d5f12;padding:8px 9px calc(9px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+.voyage nav button{display:grid;place-items:center;gap:3px;font-size:12px;color:#5e7286;padding:7px 0;border-radius:15px}
+.voyage nav button[aria-current]{background:var(--tint);color:var(--sea);font-weight:700}
+.voyage .soft,.chips button{color:var(--sea);background:var(--tint);font-size:13px;min-height:40px;border-radius:12px;padding:7px 12px}
+.voyage .primary+.soft{margin-top:13px}
+.voyage .levelgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(47px,1fr));gap:7px;margin:13px 0}
+.levelgrid button{display:flex;gap:3px;align-items:center;justify-content:center;border-radius:14px;min-height:45px;background:#e8eff4;font-weight:bold}
+.levelgrid .now{color:white;background:#11637d;box-shadow:0 3px 0 #083553}
+.levelgrid .cleared,.voyage button.good{color:#09614e;background:#d5f6e8;border-color:#6cc9a8}
+.voyage .games{margin:12px 0}
+.games button.vbox{margin:0;text-align:left}
+.games svg{color:#15837a;margin-bottom:14px}
+.games button:nth-child(3n+2) svg{color:#ba6d29}
+.games button:nth-child(3n) svg{color:#6562b5}
+.games strong{font-size:17px}
+.voyage input,.voyage select,.voyage textarea{font-size:16px;padding:11px 12px;background:#f6f9fb;border:1px solid #ccdae5;border-radius:13px;width:100%;margin:9px 0;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto}
+.voyage .center{text-align:center}
+.challenge{max-width:520px;margin:auto}
+.challenge h2{font-size:clamp(21px,5vw,32px);line-height:1.35}
+.answers,.pairgrid>div{display:grid;gap:10px}
+.answers button,.pairgrid button{display:flex;text-align:left;align-items:center;gap:12px;background:#fff;border:1px solid #d7e3ec;border-radius:16px;padding:15px;font-weight:600;min-height:58px;overflow-wrap:anywhere}
+.answers button span{background:#eff4f8;display:grid;place-items:center;height:29px;width:29px;border-radius:10px;flex-shrink:0;font-size:12px}
+.answers svg{margin-left:auto;flex-shrink:0}
+.pairgrid{margin-top:15px;align-items:stretch}
+.pairgrid>div{grid-template-rows:repeat(6,1fr)}
+.pairgrid button{padding:8px;justify-content:center;text-align:center}
+.pairgrid button.selected{background:#d7f2fb;color:#06446f;border-color:#2988b9}
+.pairgrid button.matched{color:#13855e;background:#e1f7ec;border-color:transparent}
+.voyage button.bad{color:#a3352c;background:#ffeae1;border-color:#ee9675}
+.playvoice{border-radius:50%;width:84px;height:84px;background:#e0f6f0;color:#0e756b;margin:15px auto}
+.missed{text-align:left;border-top:1px solid #e4edf5;padding-top:10px;margin:11px 0}
+.kicker{font-weight:bold;color:#17736e;font-size:12px;letter-spacing:1px}
+.story{font:21px/1.95 Georgia,serif;margin:16px 0}
+.story button{font:inherit;border-bottom:1px dashed #8fb0ba;line-height:1.4}
+.story .todayword{background:#ffe7a0}
+.translation{background:#fff7e6;padding:13px;border-radius:14px;font-size:16px;line-height:1.8;margin-top:10px}
+.reefbox{isolation:isolate;position:relative;width:100%;height:235px;overflow:hidden;margin:15px 0 4px;border-radius:20px;background:linear-gradient(155deg,#a2f4e6,#359cb5 62%,#135983)}
+.reefbox.night{background:linear-gradient(150deg,#214e83,#082843 70%,#13435a)}
+.reefbox:before,.reefbox:after{content:'';position:absolute;bottom:-52px;height:95px;width:120%;left:-20%;background:#155770;border-radius:45%;transform:rotate(6deg);z-index:-1}
+.reefbox:after{background:#106467;transform:rotate(-7deg);bottom:-64px;left:0}
+.reefbox i{position:absolute;bottom:-10px;width:10px;height:10px;border-radius:50%;border:1px solid #e6fff9aa;animation:air 7s linear infinite}
+.reefbox i:nth-child(odd){width:6px;height:6px;animation-duration:5.7s}
+.swimmer{position:absolute;transform:translate(-50%,-50%);transition:left .8s,top .8s}
+.swimmer.idle{animation:drift 9s linear infinite}
+.pellet{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffbb57;animation:eat 1s forwards}
+.week{display:flex;align-items:flex-end;justify-content:space-between;font-size:11px;margin:20px 0;gap:3px}
+.week div{text-align:center}
+.week i{display:block;margin:6px auto;width:72%;background:#259c8c;border-radius:6px}
+@keyframes eat{0%{transform:translateY(-65px)}80%{opacity:1}100%{opacity:0}}
+@keyframes air{to{transform:translate(12px,-255px);opacity:.2}}
+@keyframes drift{0%,100%{transform:translate(-120%,-50%)}24%{transform:translate(28%,-25%)}26%{transform:translate(28%,-25%) scaleX(-1)}74%{transform:translate(-126%,-30%) scaleX(-1)}76%{transform:translate(-126%,-30%)}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.skiff{animation:bob 3s ease-in-out infinite}
+@media(max-width:420px){.vwrap{padding-inline:14px}.voyage .vbox{padding:15px}.ocean{padding:17px}.beacon{width:66%;right:-8%;top:20%}.smallsea .beacon{top:10%}.features button{padding:13px}.features strong{font-size:16px}.voyage .soft{padding:7px 9px}.voyage .lineup{gap:4px}.voyage .sectiontitle button{font-size:12px}.story{font-size:19px}.swimmer{max-width:30%}}
+@media(prefers-reduced-motion:reduce){.swimmer.idle,.reefbox i,.skiff{animation:none}.swimmer{transition:none}}

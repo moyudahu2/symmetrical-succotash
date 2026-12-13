@@ -33,7 +33,8 @@ export default function App() {
 
           <Routes>
             <Route path="/" element={<Entry />} />
-            <Route path="/study" element={<HubPage />} />
+            <Route path="/study" element={<HubPage key="desk"/>} />
+            <Route path="/study/:zone" element={<HubPage key="zone"/>} />
             <Route path="/study/learn" element={<Page><Flashcard /></Page>} />
             <Route path="/study/quiz" element={<Page><Quiz /></Page>} />
             <Route path="/study/focus" element={<Page><FocusReview /></Page>} />

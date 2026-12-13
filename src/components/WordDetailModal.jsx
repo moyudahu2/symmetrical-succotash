@@ -26,7 +26,8 @@ function highlightKeyword(text, keyword) {
 export default function WordDetailModal({ word, onClose }) {
   const { speaking, speak } = useTTS()
   const detail = useMemo(() => word ? getWordDetail(word) : null, [word?.id])
-  const starred = word ? isStarred(word.id) : false
+  const [starred,setStarred] = useState(()=>word ? isStarred(word.id) : false)
+  useEffect(()=>setStarred(word ? isStarred(word.id) : false),[word?.id])
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -162,7 +163,7 @@ export default function WordDetailModal({ word, onClose }) {
                   )}
                 </button>
                 <button
-                  onClick={() => { toggleStarred(word.id); (starred ? playStarOff : playStarOn)() }}
+                  onClick={() => { setStarred(toggleStarred(word.id)); (starred ? playStarOff : playStarOn)() }}
                   className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-all duration-200 ${
                     starred ? 'text-yellow-500 bg-yellow-50' : 'text-surface-300 hover:text-yellow-500 hover:bg-yellow-50'
                   }`}
@@ -201,7 +202,7 @@ export default function WordDetailModal({ word, onClose }) {
               <div className="bg-gradient-to-br from-accent-50/60 to-white rounded-xl border border-accent-100 p-4 mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Lightbulb className="w-4 h-4 text-accent-500 shrink-0" />
-                  <span className="text-xs font-semibold text-accent-600 uppercase tracking-wide">词根记忆</span>
+                  <span className="text-xs font-semibold text-accent-600 uppercase tracking-wide">用法与辨析</span>
                 </div>
                 <p className="text-sm text-surface-700 leading-relaxed">{detail.rootTip}</p>
               </div>
@@ -212,7 +213,7 @@ export default function WordDetailModal({ word, onClose }) {
               <div className="bg-gradient-to-br from-surface-50/60 to-white rounded-xl border border-surface-200 p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Bookmark className="w-4 h-4 text-surface-500 shrink-0" />
-                  <span className="text-xs font-semibold text-surface-600 uppercase tracking-wide">同类词汇</span>
+                  <span className="text-xs font-semibold text-surface-600 uppercase tracking-wide">释义相近的词</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {relatedWords.map(rw => (
@@ -222,7 +223,7 @@ export default function WordDetailModal({ word, onClose }) {
                     >
                       <span className="font-medium">{rw.word}</span>
                       <span className="text-surface-400">·</span>
-                      <span className="text-surface-400">{rw.pos}</span>
+                      <span className="text-surface-400">{rw.pos} {rw.definition.split(/[； ，]/)[0]}</span>
                     </span>
                   ))}
                 </div>

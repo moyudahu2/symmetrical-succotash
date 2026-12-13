@@ -1,4 +1,4 @@
-import Aquarium from './Aquarium'
+import {Link} from 'react-router-dom'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ShoppingBag, Lock, Sparkles, Fish } from 'lucide-react'
@@ -37,7 +37,7 @@ export default function SkinStore() {
           </div>
         </div>
 
-        <Aquarium store />
+        <Link to="/study/pet" className="block bg-white rounded-2xl p-5 text-indigo-700 font-bold mb-5">鱼缸装饰 · 前往海底商店 →</Link>
         <div className="space-y-4">
           {SKINS.map((skin, i) => {
             const isUnlocked = unlocked.includes(skin.id)
